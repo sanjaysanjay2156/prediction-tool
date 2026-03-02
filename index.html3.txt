@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prediction Game Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #111;
+            color: white;
+            padding: 40px;
+        }
+        input, select, button {
+            padding: 10px;
+            margin: 10px;
+            font-size: 16px;
+        }
+        button {
+            background: #00c853;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #009624;
+        }
+        .result {
+            font-size: 24px;
+            margin-top: 20px;
+            color: yellow;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Prediction Tool</h1>
+
+    <select id="mode">
+        <option value="rg">Red / Green</option>
+        <option value="bs">Big / Small</option>
+    </select>
+
+    <br>
+
+    <input type="text" id="inputData" placeholder="Enter past results">
+
+    <br>
+
+    <button onclick="predict()">Predict</button>
+
+    <div class="result" id="result"></div>
+
+<script>
+function randomChoice(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function predictRG(seq) {
+    if (seq.length < 2) {
+        return randomChoice(["red", "green"]);
+    }
+
+    if (seq[seq.length - 1] === seq[seq.length - 2]) {
+        return seq[seq.length - 1];
+    }
+
+    if (seq.length >= 4) {
+        let last4 = seq.slice(-4);
+        let unique = [...new Set(last4)];
+        if (unique.length === 2 && seq[seq.length - 1] !== seq[seq.length - 2]) {
+            return seq[seq.length - 2];
+        }
+    }
+
+    return randomChoice(["red", "green"]);
+}
+
+function labelBS(n) {
+    return n > 50 ? "big" : "small";
+}
+
+function predictBS(numbers) {
+    if (numbers.length < 2) {
+        return randomChoice(["big", "small"]);
+    }
+
+    let lastLbl = labelBS(numbers[numbers.length - 1]);
+    let secondLbl = labelBS(numbers[numbers.length - 2]);
+
+    if (lastLbl === secondLbl) {
+        return lastLbl;
+    }
+
+    if (numbers.length >= 4) {
+        let recent = numbers.slice(-4).map(labelBS);
+        if (recent[0] === recent[2] && recent[1] === recent[3]) {
+            return secondLbl;
+        }
+    }
+
+    return randomChoice(["big", "small"]);
+}
+
+function predict() {
+    let mode = document.getElementById("mode").value;
+    let raw = document.getElementById("inputData").value.trim();
+    let resultDiv = document.getElementById("result");
+
+    if (!raw) {
+        resultDiv.innerText = "Please enter past results!";
+        return;
+    }
+
+    if (mode === "rg") {
+        let history = raw.toLowerCase().replace(/,/g, " ").split(/\s+/);
+        let result = predictRG(history);
+        resultDiv.innerText = "Next Prediction: " + result.toUpperCase();
+    } else {
+        let nums = raw.replace(/,/g, " ").split(/\s+/).map(Number);
+        if (nums.some(isNaN)) {
+            resultDiv.innerText = "Enter valid numbers!";
+            return;
+        }
+        let result = predictBS(nums);
+        resultDiv.innerText = "Next Prediction: " + result.toUpperCase();
+    }
+}
+</script>
+
+</body>
+</html>
